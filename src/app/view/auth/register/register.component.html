@@ -1,0 +1,69 @@
+<section class="grid min-h-[80vh] md:grid-cols-2">
+
+  <!-- Panneau de marque -->
+  <div class="relative hidden overflow-hidden bg-brand-dark p-12 text-white md:flex md:flex-col md:justify-center">
+    <span class="absolute -left-16 -top-16 h-64 w-64 rounded-full bg-gold/90"></span>
+    <div class="relative max-w-md">
+      <h2 class="text-4xl font-bold leading-tight">Rejoignez la communauté Yobalema</h2>
+      <ul class="mt-6 space-y-3 text-white/90">
+        <li class="flex items-center gap-3"><span class="h-2 w-2 rounded-full bg-gold"></span>Partagez les frais de transport</li>
+        <li class="flex items-center gap-3"><span class="h-2 w-2 rounded-full bg-gold"></span>Voyagez avec des conducteurs vérifiés</li>
+        <li class="flex items-center gap-3"><span class="h-2 w-2 rounded-full bg-gold"></span>Réservez votre place en un clic</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="flex items-center justify-center bg-slate-50 px-4 py-12">
+    <form (submit)="submit($event, prenom.value, nom.value, email.value, telephone.value, password.value, confirm.value)"
+          class="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
+      <h1 class="text-2xl font-bold text-brand">Créer un compte</h1>
+      <p class="mt-1 text-sm text-slate-500">Vous commencez en tant que passager.</p>
+
+      <div class="mt-6 grid grid-cols-2 gap-4">
+        <label class="block text-sm font-medium text-slate-600">Prénom
+          <input #prenom autocomplete="given-name" class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+        </label>
+        <label class="block text-sm font-medium text-slate-600">Nom
+          <input #nom autocomplete="family-name" class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+        </label>
+      </div>
+
+      <label class="mt-4 block text-sm font-medium text-slate-600">Email
+        <input #email type="email" autocomplete="email" placeholder="vous@exemple.com"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+
+      <label class="mt-4 block text-sm font-medium text-slate-600">Téléphone
+        <input #telephone type="tel" autocomplete="tel" placeholder="77 000 00 00"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+
+      <label class="mt-4 block text-sm font-medium text-slate-600">Mot de passe
+        <input #password type="password" autocomplete="new-password" placeholder="8 caractères minimum"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+
+      <label class="mt-4 block text-sm font-medium text-slate-600">Confirmer le mot de passe
+        <input #confirm type="password" autocomplete="new-password"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+
+      @if (erreur()) {
+        <p class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreur() }}</p>
+      }
+      @if (succes()) {
+        <p class="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Compte créé. Redirection vers la connexion…</p>
+      }
+
+      <button class="mt-6 w-full rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-60" [disabled]="chargement()">
+        {{ chargement() ? 'Création…' : 'Créer mon compte' }}
+      </button>
+
+      <p class="mt-6 text-center text-sm text-slate-500">
+        Déjà inscrit ?
+        <a routerLink="/login" class="font-semibold text-brand hover:underline">Se connecter</a>
+      </p>
+    </form>
+  </div>
+</section>

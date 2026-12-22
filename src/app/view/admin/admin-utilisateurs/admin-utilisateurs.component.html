@@ -1,0 +1,42 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-3xl font-bold text-brand">Utilisateurs ({{ users().length }})</h1>
+  <input type="search" placeholder="Rechercher un nom, un email…" (input)="recherche.set($any($event.target).value)"
+         class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand sm:w-72">
+</div>
+
+@if (message()) {
+  <p class="mt-4 rounded-lg bg-white px-4 py-3 text-sm ring-1 ring-slate-200">{{ message() }}</p>
+}
+
+<div class="mt-6 overflow-x-auto rounded-2xl bg-white ring-1 ring-slate-200">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+      <tr><th class="px-5 py-3">Nom</th><th class="px-5 py-3">Email</th><th class="px-5 py-3">Téléphone</th><th class="px-5 py-3">Rôle</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3"></th></tr>
+    </thead>
+    <tbody>
+      @for (u of filtres(); track u.id) {
+        <tr class="border-t border-slate-100">
+          <td class="px-5 py-3 font-medium">{{ u.prenom }} {{ u.nom }}</td>
+          <td class="px-5 py-3 text-slate-600">{{ u.email }}</td>
+          <td class="px-5 py-3 text-slate-600">{{ u.telephone || '—' }}</td>
+          <td class="px-5 py-3">
+            <span class="rounded-full px-3 py-1 text-xs font-semibold"
+                  [ngClass]="role(u) === 'Admin' ? 'bg-purple-100 text-purple-800' : role(u) === 'Conducteur' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'">{{ role(u) }}</span>
+          </td>
+          <td class="px-5 py-3">
+            <span class="rounded-full px-3 py-1 text-xs font-semibold"
+                  [ngClass]="u.actif ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'">{{ u.actif ? 'Actif' : 'Désactivé' }}</span>
+          </td>
+          <td class="px-5 py-3 text-right">
+            @if (role(u) !== 'Admin') {
+              <button type="button" (click)="basculerActif(u)" class="hover:underline"
+                      [ngClass]="u.actif ? 'text-red-600' : 'text-emerald-700'">{{ u.actif ? 'Désactiver' : 'Activer' }}</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Aucun utilisateur trouvé.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

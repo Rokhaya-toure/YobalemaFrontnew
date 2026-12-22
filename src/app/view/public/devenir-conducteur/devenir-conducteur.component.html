@@ -1,0 +1,38 @@
+<section class="mx-auto max-w-xl px-4 py-10">
+  <h1 class="text-3xl font-bold text-brand">Devenir conducteur</h1>
+  <p class="mt-1 text-slate-500">Un administrateur vérifie votre permis avant d'activer la publication de trajets.</p>
+
+  <div class="mt-8">
+    @if (auth.isConducteur() || demande()?.statut === 'VALIDE') {
+      <div class="rounded-2xl bg-emerald-50 p-8 text-center ring-1 ring-emerald-200">
+        <p class="text-xl font-semibold text-emerald-800">Votre demande est validée.</p>
+        <p class="mt-2 text-emerald-700">Vous pouvez maintenant publier des trajets.</p>
+        <a routerLink="/creer-trajet" class="mt-5 inline-block rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">Créer un trajet</a>
+      </div>
+    } @else if (demande()?.statut === 'EN_ATTENTE') {
+      <div class="rounded-2xl bg-yellow-50 p-8 text-center ring-1 ring-yellow-200">
+        <p class="text-xl font-semibold text-yellow-800">Demande en cours d'examen</p>
+        <p class="mt-2 text-yellow-700">Un administrateur va vérifier vos informations. Revenez sur cette page pour voir la décision.</p>
+      </div>
+    } @else {
+      @if (demande()?.statut === 'REJETE') {
+        <p class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">Votre précédente demande a été refusée. Vérifiez vos informations et renvoyez-la.</p>
+      }
+      <form (submit)="submit($event, permis.value, date.value, pays.value)" class="space-y-5 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
+        <label class="block text-sm font-medium text-slate-600">Numéro de permis de conduire
+          <input #permis class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+        </label>
+        <label class="block text-sm font-medium text-slate-600">Date de délivrance
+          <input #date type="date" [attr.max]="aujourdhui" class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+        </label>
+        <label class="block text-sm font-medium text-slate-600">Pays de délivrance
+          <input #pays value="Sénégal" class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+        </label>
+        @if (erreur()) { <p class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreur() }}</p> }
+        <button class="w-full rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-60" [disabled]="chargement()">
+          {{ chargement() ? 'Envoi…' : 'Envoyer ma demande' }}
+        </button>
+      </form>
+    }
+  </div>
+</section>

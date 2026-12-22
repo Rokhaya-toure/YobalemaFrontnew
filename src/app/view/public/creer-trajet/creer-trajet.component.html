@@ -1,0 +1,52 @@
+<section class="mx-auto max-w-2xl px-4 py-10">
+  <h1 class="text-3xl font-bold text-brand">Créer un trajet</h1>
+  <p class="mt-1 text-slate-500">Proposez une place et partagez les frais de route.</p>
+
+  <form (submit)="submit($event, depart.value, arrivee.value, date.value, heure.value, places.value, prix.value)"
+        class="mt-8 space-y-5 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
+
+    <div class="grid gap-5 md:grid-cols-2">
+      <label class="block text-sm font-medium text-slate-600">Lieu de départ
+        <input #depart list="lieux" placeholder="Ex : Keur Massar"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+      <label class="block text-sm font-medium text-slate-600">Destination
+        <input #arrivee list="lieux" placeholder="Ex : Dakar Plateau"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+    </div>
+    <datalist id="lieux">
+      @for (l of lieux; track l) { <option [value]="l"></option> }
+    </datalist>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      <label class="block text-sm font-medium text-slate-600">Date
+        <input #date type="date" [attr.min]="aujourdhui"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+      <label class="block text-sm font-medium text-slate-600">Heure de départ
+        <input #heure type="time"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      <label class="block text-sm font-medium text-slate-600">Places disponibles (1 à 8)
+        <input #places type="number" min="1" max="8" value="3"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+      <label class="block text-sm font-medium text-slate-600">Prix par place (FCFA)
+        <input #prix type="number" min="0" step="100" value="500"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+      </label>
+    </div>
+
+    @if (erreur()) {
+      <p class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ erreur() }}</p>
+    }
+
+    <button class="w-full rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-60" [disabled]="chargement()">
+      {{ chargement() ? 'Publication…' : 'Publier le trajet' }}
+    </button>
+  </form>
+</section>

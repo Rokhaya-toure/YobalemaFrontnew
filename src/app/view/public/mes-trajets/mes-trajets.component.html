@@ -1,0 +1,143 @@
+<section class="mx-auto max-w-5xl px-4 py-10">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-3xl font-bold text-brand">Mes trajets</h1>
+    @if (auth.isConducteur()) {
+      <a routerLink="/creer-trajet" class="rounded-lg bg-gold px-5 py-2.5 font-semibold text-brand hover:brightness-95">+ Créer un trajet</a>
+    } @else {
+      <a routerLink="/devenir-conducteur" class="rounded-lg border border-brand px-5 py-2.5 font-semibold text-brand hover:bg-brand hover:text-white">Devenir conducteur</a>
+    }
+  </div>
+
+  <!-- Onglets -->
+  <div class="mt-6 flex gap-2 border-b border-slate-200 text-sm font-medium">
+    @if (auth.isConducteur()) {
+      <button type="button" (click)="onglet.set('publies')" class="-mb-px border-b-2 px-4 py-2"
+              [ngClass]="onglet() === 'publies' ? 'border-brand text-brand' : 'border-transparent text-slate-500'">Trajets publiés ({{ publies().length }})</button>
+      <button type="button" (click)="onglet.set('recues')" class="-mb-px border-b-2 px-4 py-2"
+              [ngClass]="onglet() === 'recues' ? 'border-brand text-brand' : 'border-transparent text-slate-500'">Demandes reçues ({{ recues().length }})</button>
+    }
+    <button type="button" (click)="onglet.set('reservations')" class="-mb-px border-b-2 px-4 py-2"
+            [ngClass]="onglet() === 'reservations' ? 'border-brand text-brand' : 'border-transparent text-slate-500'">Mes réservations ({{ reservations().length }})</button>
+  </div>
+
+  @if (message()) {
+    <p class="mt-4 rounded-lg bg-white px-4 py-3 text-sm ring-1 ring-slate-200">{{ message() }}</p>
+  }
+
+  <div class="mt-6 space-y-3">
+
+    <!-- Trajets publiés -->
+    @if (onglet() === 'publies') {
+      @for (t of publies(); track t.id) {
+        <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+          <div>
+            <p class="font-semibold text-brand">{{ t.depart }} → {{ t.arrivee }}</p>
+            <p class="text-sm text-slate-500">{{ jour(t.date) }} à {{ heure(t.heure) }}</p>
+          </div>
+          <div class="flex items-center gap-5 text-sm">
+            <span>{{ t.placesDisponibles }} place(s)</span>
+            <span class="font-bold">{{ prix(t.prix) }} FCFA</span>
+            @if (estDisponible(t.statut)) {
+              <button type="button" (click)="annulerTrajet(t)" class="text-red-600 hover:underline">Annuler</button>
+            } @else {
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{{ libelleTrajet(t.statut) }}</span>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="rounded-2xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">Vous n'avez publié aucun trajet.
+          <a routerLink="/creer-trajet" class="font-semibold text-brand hover:underline">Créer mon premier trajet</a></p>
+      }
+    }
+
+    <!-- Demandes reçues -->
+    @if (onglet() === 'recues') {
+      <!-- @for (r of recues(); track r.id) {
+        <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+          <div>
+            <p class="font-semibold">{{ r.passager.prenom }} {{ r.passager.nom }}</p>
+            <p class="text-sm text-slate-500">{{ r.trajet.depart }} → {{ r.trajet.arrivee }} · {{ jour(r.trajet.date) }} · {{ r.place }} place(s)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-sm">
+            <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="classe(r.statut)">{{ libelle(r.statut) }}</span>
+            @if (enAttente(r.statut)) {
+              <button type="button" (click)="confirmer(r)" class="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">Confirmer</button>
+              <button type="button" (click)="annuler(r)" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">Refuser</button>
+            }
+            <a [routerLink]="['/messages']" [queryParams]="{ to: r.passager.id }" class="font-semibold text-brand hover:underline">Écrire</a>
+          </div>
+        </article>
+      } -->
+        @for (r of recues(); track r.id) {
+  <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+    <div>
+      <p class="font-semibold">{{ r.passager_prenom }} {{ r.passager_nom }}</p>
+      <p class="text-sm text-slate-500">{{ r.depart }} → {{ r.arrivee }} · {{ jour(r.date!) }} · {{ r.place }} place(s)</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+      <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="classe(r.statut)">{{ libelle(r.statut) }}</span>
+      @if (enAttente(r.statut)) {
+       <button type="button" (click)="confirmer(r)" class="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">Confirmer</button>
+<button type="button" (click)="annuler(r)" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">Refuser</button>
+      }
+      @if (r.passager_id) {
+        <a [routerLink]="['/messages']" [queryParams]="{ to: r.passager_id }" class="font-semibold text-brand hover:underline">Écrire</a>
+      }
+    </div>
+  </article>
+}
+       @empty {
+        <p class="rounded-2xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">Aucune demande de réservation pour le moment.</p>
+      }
+    }
+
+    <!-- Mes réservations -->
+    @if (onglet() === 'reservations') {
+
+      <!-- @for (r of reservations(); track r.id) {
+        <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+          <div>
+            <p class="font-semibold text-brand">{{ r.trajet.depart }} → {{ r.trajet.arrivee }}</p>
+            <p class="text-sm text-slate-500">{{ jour(r.trajet.date) }} à {{ heure(r.trajet.heure) }} · {{ prix(r.trajet.prix) }} FCFA</p>
+            @if (r.trajet.conducteur) {
+              <p class="text-sm text-slate-500">Conducteur : {{ r.trajet.conducteur.prenom }} {{ r.trajet.conducteur.nom }}</p>
+            }
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-sm">
+            <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="classe(r.statut)">{{ libelle(r.statut) }}</span>
+            @if (r.trajet.conducteur) {
+              <a [routerLink]="['/messages']" [queryParams]="{ to: r.trajet.conducteur.id }" class="font-semibold text-brand hover:underline">Écrire au conducteur</a>
+            }
+            @if (enCours(r.statut)) {
+              <button type="button" (click)="annuler(r)" class="text-red-600 hover:underline">Annuler</button>
+            }
+          </div>
+        </article>
+      }  -->
+        @for (r of reservations(); track r.id) {
+  <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+    <div>
+      <p class="font-semibold text-brand">{{ r.depart }} → {{ r.arrivee }}</p>
+      <p class="text-sm text-slate-500">{{ jour(r.date) }} à {{ heure(r.heure) }} · {{ prix(r.prix) }} FCFA</p>
+      @if (r.conducteur_nom) {
+        <p class="text-sm text-slate-500">Conducteur : {{ r.conducteur_prenom }} {{ r.conducteur_nom }}</p>
+      }
+    </div>
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+      <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="classe(r.statut)">{{ libelle(r.statut) }}</span>
+      @if (r.conducteur_id) {
+        <a [routerLink]="['/messages']" [queryParams]="{ to: r.conducteur_id }" class="font-semibold text-brand hover:underline">Écrire au conducteur</a>
+      }
+      @if (enCours(r.statut)) {
+        <button type="button" (click)="annuler(r)" class="text-red-600 hover:underline">Annuler</button>
+      }
+    </div>
+  </article>
+}
+      @empty {
+        <p class="rounded-2xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">Aucune réservation.
+          <a routerLink="/trajets" class="font-semibold text-brand hover:underline">Chercher un trajet</a></p>
+      }
+    }
+  </div>
+</section>

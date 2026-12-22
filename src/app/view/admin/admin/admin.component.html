@@ -1,0 +1,137 @@
+<div class="flex min-h-screen bg-slate-50">
+
+  <!-- Menu latéral -->
+  <aside class="hidden w-64 shrink-0 flex-col bg-brand-dark p-6 text-white md:flex">
+    <p class="text-2xl font-bold">Yobalema</p>
+    <p class="text-xs uppercase tracking-widest text-white/60">Administration</p>
+    <nav class="mt-10 flex flex-col gap-1 text-sm font-medium">
+      @for (v of [['dashboard','Tableau de bord'],['utilisateurs','Utilisateurs'],['trajets','Trajets']]; track v[0]) {
+        <button type="button" (click)="vue.set($any(v[0]))" class="rounded-lg px-4 py-2.5 text-left"
+                [ngClass]="vue() === v[0] ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10'">{{ v[1] }}</button>
+      }
+    </nav>
+    <div class="mt-auto space-y-2 text-sm">
+      <a routerLink="/" class="block text-white/70 hover:text-white">← Voir le site</a>
+      <button type="button" (click)="auth.logout()" class="text-white/70 hover:text-white">Se déconnecter</button>
+    </div>
+  </aside>
+
+  <main class="flex-1 px-4 py-8 md:px-10">
+
+    <!-- Menu mobile -->
+    <div class="mb-6 flex gap-2 overflow-x-auto md:hidden">
+      @for (v of [['dashboard','Tableau de bord'],['utilisateurs','Utilisateurs'],['trajets','Trajets']]; track v[0]) {
+        <button type="button" (click)="vue.set($any(v[0]))" class="shrink-0 rounded-full px-4 py-2 text-sm font-medium"
+                [ngClass]="vue() === v[0] ? 'bg-brand text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'">{{ v[1] }}</button>
+      }
+    </div>
+
+    @if (message()) {
+      <p class="mb-4 rounded-lg bg-white px-4 py-3 text-sm ring-1 ring-slate-200">{{ message() }}</p>
+    }
+
+    <!-- TABLEAU DE BORD -->
+    @if (vue() === 'dashboard') {
+      <h1 class="text-3xl font-bold text-brand">Tableau de bord</h1>
+      <p class="mt-1 text-slate-500">Vue d'ensemble de la plateforme.</p>
+
+      @if (stats(); as s) {
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+            <p class="text-sm text-slate-500">Utilisateurs</p>
+            <p class="mt-2 text-4xl font-bold text-brand">{{ s.utilisateurs }}</p>
+          </div>
+          <div class="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+            <p class="text-sm text-slate-500">Conducteurs</p>
+            <p class="mt-2 text-4xl font-bold text-brand">{{ s.conducteurs }}</p>
+          </div>
+          <div class="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+            <p class="text-sm text-slate-500">Trajets publiés</p>
+            <p class="mt-2 text-4xl font-bold text-brand">{{ s.trajets }}</p>
+          </div>
+          <div class="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+            <p class="text-sm text-slate-500">Trajets disponibles</p>
+            <p class="mt-2 text-4xl font-bold text-emerald-600">{{ s.disponibles }}</p>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+          <h2 class="font-semibold text-brand">Répartition des trajets par statut</h2>
+          <div class="mt-5 space-y-4">
+            @for (b of barres(); track b.label) {
+              <div>
+                <div class="mb-1 flex justify-between text-sm"><span>{{ b.label }}</span><span class="font-semibold">{{ b.n }} ({{ b.pct }} %)</span></div>
+                <div class="h-3 overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full rounded-full" [ngClass]="b.couleur" [style.width.%]="b.pct"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <p class="mt-8 rounded-2xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">Statistiques indisponibles pour le moment.</p>
+      }
+    }
+
+    <!-- UTILISATEURS -->
+    @if (vue() === 'utilisateurs') {
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-3xl font-bold text-brand">Utilisateurs ({{ users().length }})</h1>
+        <input type="search" placeholder="Rechercher un nom, un email…" (input)="recherche.set($any($event.target).value)"
+               class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand sm:w-72">
+      </div>
+      <div class="mt-6 overflow-x-auto rounded-2xl bg-white ring-1 ring-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr><th class="px-5 py-3">Nom</th><th class="px-5 py-3">Email</th><th class="px-5 py-3">Téléphone</th><th class="px-5 py-3">Rôle</th></tr>
+          </thead>
+          <tbody>
+            @for (u of usersFiltres(); track u.id) {
+              <tr class="border-t border-slate-100">
+                <td class="px-5 py-3 font-medium">{{ u.prenom }} {{ u.nom }}</td>
+                <td class="px-5 py-3 text-slate-600">{{ u.email }}</td>
+                <td class="px-5 py-3 text-slate-600">{{ u.telephone || '—' }}</td>
+                <td class="px-5 py-3">
+                  <span class="rounded-full px-3 py-1 text-xs font-semibold"
+                        [ngClass]="role(u) === 'Admin' ? 'bg-purple-100 text-purple-800' : role(u) === 'Conducteur' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'">{{ role(u) }}</span>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="px-5 py-8 text-center text-slate-500">Aucun utilisateur trouvé.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <!-- TRAJETS -->
+    @if (vue() === 'trajets') {
+      <h1 class="text-3xl font-bold text-brand">Trajets ({{ trajets().length }})</h1>
+      <div class="mt-6 overflow-x-auto rounded-2xl bg-white ring-1 ring-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr><th class="px-5 py-3">Trajet</th><th class="px-5 py-3">Date</th><th class="px-5 py-3">Conducteur</th><th class="px-5 py-3">Prix</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3"></th></tr>
+          </thead>
+          <tbody>
+            @for (t of trajets(); track t.id) {
+              <tr class="border-t border-slate-100">
+                <td class="px-5 py-3 font-medium text-brand">{{ t.depart }} → {{ t.arrivee }}</td>
+                <td class="px-5 py-3 text-slate-600">{{ jour(t.date) }} · {{ heure(t.heure) }}</td>
+                <td class="px-5 py-3 text-slate-600">{{ t.conducteur?.prenom }} {{ t.conducteur?.nom }}</td>
+                <td class="px-5 py-3">{{ prix(t.prix) }} FCFA</td>
+                <td class="px-5 py-3"><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-700">{{ t.statut }}</span></td>
+                <td class="px-5 py-3 text-right">
+                  @if (estDisponible(t.statut)) {
+                    <button type="button" (click)="annulerTrajet(t)" class="text-red-600 hover:underline">Annuler</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Aucun trajet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </main>
+</div>

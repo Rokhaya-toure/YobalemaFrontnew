@@ -1,0 +1,82 @@
+<!-- HERO -->
+<section class="relative overflow-hidden bg-brand-dark px-4 pb-16 pt-20 text-white">
+  <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=60" alt=""
+       class="absolute inset-0 h-full w-full object-cover opacity-30">
+  <div class="absolute inset-0 bg-gradient-to-r from-brand-dark via-brand-dark/80 to-brand-dark/40"></div>
+  <div class="relative mx-auto max-w-6xl">
+    <h1 class="max-w-3xl text-4xl font-bold leading-tight md:text-6xl">Voyagez ensemble, partagez la route</h1>
+    <p class="mt-6 max-w-2xl text-lg text-slate-200">La plateforme de covoiturage en voiture. Trouvez un trajet, réservez votre place, et partez en toute simplicité.</p>
+
+    <form (submit)="go($event, d.value, a.value)" class="mt-10 flex max-w-4xl flex-col gap-4 rounded-2xl bg-white p-6 text-slate-800 shadow-xl md:flex-row md:items-end">
+      <label class="flex-1 text-sm font-medium text-slate-500">Départ
+        <app-lieu-input #d placeholder="Ville de départ" />
+      </label>
+      <label class="flex-1 text-sm font-medium text-slate-500">Arrivée
+        <app-lieu-input #a placeholder="Ville d'arrivée" />
+      </label>
+      <button class="flex items-center justify-center gap-2 rounded-lg bg-gold px-6 py-3 font-semibold text-brand hover:brightness-95">
+        <svg width="20" height="20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Rechercher
+      </button>
+    </form>
+
+    <div class="mt-8 flex flex-wrap items-center gap-6">
+      @if (!auth.isConnecte()) {
+        <a routerLink="/register" class="flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-brand hover:bg-slate-100">Créer un compte
+          <svg width="16" height="16" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      }
+      <a routerLink="/trajets" class="font-medium hover:underline">Voir les trajets disponibles</a>
+    </div>
+  </div>
+</section>
+
+<!-- POURQUOI -->
+<section class="mx-auto max-w-6xl px-4 py-20">
+  <h2 class="text-center text-3xl font-bold text-brand">Pourquoi Yobalema ?</h2>
+  <p class="mt-3 text-center text-slate-500">Une façon simple et sûre de voyager en covoiturage</p>
+  <div class="mt-12 grid gap-6 md:grid-cols-3">
+    @for (a of avantages; track a.titre) {
+      <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-xl {{a.bg}}">
+          <svg width="28" height="28" class="h-7 w-7 {{a.fg}}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path [attr.d]="a.icon"/></svg>
+        </div>
+        <h3 class="text-xl font-semibold text-brand">{{a.titre}}</h3>
+        <p class="mt-3 leading-relaxed text-slate-500">{{a.texte}}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- COMMENT ÇA MARCHE -->
+<section class="border-t border-slate-200 bg-white py-20">
+  <div class="mx-auto max-w-6xl px-4">
+    <h2 class="text-center text-3xl font-bold text-brand">Comment ça marche</h2>
+    <div class="mt-14 grid gap-10 md:grid-cols-3">
+      @for (e of etapes; track e.titre; let i = $index) {
+        <div class="relative text-center">
+          <span class="absolute right-4 top-0 flex h-7 w-7 items-center justify-center rounded-full border border-brand bg-white text-xs font-semibold text-brand md:right-10">{{i + 1}}</span>
+          <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand text-white">
+            <svg width="32" height="32" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path [attr.d]="e.icon"/></svg>
+          </div>
+          <h3 class="mt-6 text-xl font-semibold text-brand">{{e.titre}}</h3>
+          <p class="mx-auto mt-3 max-w-xs leading-relaxed text-slate-500">{{e.texte}}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- CTA (un seul, selon la connexion) -->
+<section class="mx-auto max-w-6xl px-4 py-16">
+  <div class="rounded-3xl bg-gradient-to-br from-brand to-brand-dark px-6 py-20 text-center text-white">
+    <h2 class="text-3xl font-bold md:text-4xl">Prêt à prendre la route ?</h2>
+    @if (auth.isConnecte()) {
+      <p class="mt-4 text-white/80">Trouvez votre prochain trajet dès maintenant</p>
+      <a routerLink="/trajets" class="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-8 py-4 font-semibold text-brand hover:bg-white/90">Voir les trajets disponibles
+        <svg width="16" height="16" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    } @else {
+      <p class="mt-4 text-white/80">Rejoignez la communauté Yobalema dès aujourd'hui</p>
+      <a routerLink="/register" class="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-8 py-4 font-semibold text-brand hover:bg-white/90">Commencer maintenant
+        <svg width="16" height="16" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    }
+  </div>
+</section>

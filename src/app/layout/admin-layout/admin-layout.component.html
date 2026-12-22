@@ -1,0 +1,53 @@
+<div class="min-h-screen bg-slate-50 md:flex">
+
+  <!-- Fond sombre derrière le menu mobile -->
+  @if (menuOuvert()) {
+    <div class="fixed inset-0 z-30 bg-black/50 md:hidden" (click)="menuOuvert.set(false)"></div>
+  }
+
+  <!-- SIDEBAR -->
+  <aside class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col bg-brand-dark p-6 text-white transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0"
+         [class.-translate-x-full]="!menuOuvert()" [class.translate-x-0]="menuOuvert()">
+
+    <a routerLink="/admin/dashboard" class="block">
+      <p class="text-2xl font-bold">Yo<span class="text-gold">balema</span></p>
+      <p class="text-xs uppercase tracking-widest text-white/60">Administration</p>
+    </a>
+
+    <nav class="mt-10 flex flex-col gap-1 text-sm font-medium">
+      @for (l of liens; track l.chemin) {
+        <a [routerLink]="l.chemin" routerLinkActive="bg-white/15 text-white" (click)="menuOuvert.set(false)"
+           class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-white/70 hover:bg-white/10 hover:text-white">
+          <svg width="20" height="20" style="width:20px;height:20px;min-width:20px" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path [attr.d]="l.icon"/>
+          </svg>
+          <span>{{ l.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="mt-auto space-y-1 border-t border-white/10 pt-4 text-sm">
+      <a routerLink="/" class="block rounded-lg px-4 py-2 text-white/70 hover:bg-white/10 hover:text-white">← Voir le site</a>
+      <button type="button" (click)="auth.logout()" class="block w-full rounded-lg px-4 py-2 text-left text-white/70 hover:bg-white/10 hover:text-white">Se déconnecter</button>
+    </div>
+  </aside>
+
+  <!-- CONTENU -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:px-10">
+      <button type="button" (click)="menuOuvert.set(true)" class="rounded-lg p-2 text-brand hover:bg-slate-100 md:hidden" aria-label="Ouvrir le menu">
+        <svg width="24" height="24" style="width:24px;height:24px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <p class="hidden text-sm text-slate-500 md:block">Espace administrateur</p>
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-medium text-slate-700">{{ auth.user()?.prenom }} {{ auth.user()?.nom }}</span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">{{ auth.user()?.prenom?.charAt(0) }}</span>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-8 md:px-10">
+      <router-outlet />
+    </main>
+  </div>
+</div>

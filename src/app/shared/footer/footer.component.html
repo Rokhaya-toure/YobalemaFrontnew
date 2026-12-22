@@ -1,0 +1,68 @@
+<footer class="bg-brand-dark text-neutral-200">
+  <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-[2fr_1fr_1fr]">
+
+    <!-- Marque -->
+    <div>
+      <p class="text-2xl font-extrabold tracking-tight text-white">
+        <span class="text-gold">Y</span>obalema
+      </p>
+      <p class="mt-1 text-[10px] uppercase tracking-[0.25em] text-neutral-400">Covoiturage &amp; mobilité</p>
+
+      <p class="mt-6 max-w-md text-lg leading-relaxed">
+        Le covoiturage domicile-travail entre les banlieues et le centre de Dakar :
+        Keur Massar, Rufisque, Pikine et au-delà.
+      </p>
+
+      <ul class="mt-6 space-y-3">
+        <li class="flex items-center gap-3">
+          <svg class="h-5 w-5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zm-3-10 2 2 4-4"/></svg>
+          Conducteurs vérifiés (permis contrôlé par un administrateur)
+        </li>
+        <li class="flex items-center gap-3">
+          <svg class="h-5 w-5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2M16 12h6v4h-6a2 2 0 0 1 0-4z"/></svg>
+          Frais de route partagés équitablement
+        </li>
+        <li class="flex items-center gap-3">
+          <svg class="h-5 w-5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 14v-2a8 8 0 0116 0v2M4 14h3v5H4zM17 14h3v5h-3zM20 19a4 4 0 01-4 2h-2"/></svg>
+          Messagerie directe entre conducteurs et passagers
+        </li>
+      </ul>
+    </div>
+
+    <!-- Covoiturage -->
+    <div>
+      <h3 class="text-sm font-bold uppercase tracking-widest text-neutral-400">Covoiturage</h3>
+      <ul class="mt-5 space-y-3 text-lg">
+        <li><a routerLink="/trajets" class="hover:text-gold">Rechercher un trajet</a></li>
+        <li><a routerLink="/publier" class="hover:text-gold">Proposer un trajet</a></li>
+        <li><a routerLink="/reservations" class="hover:text-gold">Mes réservations</a></li>
+        <li><a routerLink="/messages" class="hover:text-gold">Messages</a></li>
+        <li><a routerLink="/profil" class="hover:text-gold">Devenir conducteur</a></li>
+      </ul>
+    </div>
+
+    <!-- Aide -->
+    <div>
+      <h3 class="text-sm font-bold uppercase tracking-widest text-neutral-400">Aide</h3>
+      <ul class="mt-5 space-y-3 text-lg">
+        <li><a routerLink="/login" class="hover:text-gold">Connexion</a></li>
+        <li><a routerLink="/register" class="hover:text-gold">Créer un compte</a></li>
+        <li><a href="https://wa.me/221772390365" target="_blank" rel="noopener" class="hover:text-gold">WhatsApp</a></li>
+        <li class="text-sm text-neutral-400">etp4africa&#64;gmail.com</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Bas de page -->
+  <div class="mx-auto max-w-7xl border-t border-white/15 px-4 py-6">
+    <div class="flex flex-col items-center justify-between gap-4 text-sm text-neutral-400 sm:flex-row">
+      <p>© {{ year }} Yobalema. Tous droits réservés.</p>
+      <div class="flex gap-2 text-xs font-bold text-neutral-300">
+        <span class="rounded border border-white/25 px-2 py-1">Keur Massar</span>
+        <span class="rounded border border-white/25 px-2 py-1">Rufisque</span>
+        <span class="rounded border border-white/25 px-2 py-1">Pikine</span>
+        <span class="rounded border border-white/25 px-2 py-1">Dakar</span>
+      </div>
+    </div>
+  </div>
+</footer>

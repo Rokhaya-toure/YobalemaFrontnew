@@ -1,0 +1,72 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-3xl font-bold text-brand">Demandes conducteur</h1>
+  <div class="flex gap-2 text-sm font-medium">
+    <button type="button" (click)="filtre.set('EN_ATTENTE')" class="rounded-full px-4 py-2"
+            [ngClass]="filtre() === 'EN_ATTENTE' ? 'bg-brand text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'">
+      En attente ({{ nbEnAttente() }})</button>
+    <button type="button" (click)="filtre.set('TOUTES')" class="rounded-full px-4 py-2"
+            [ngClass]="filtre() === 'TOUTES' ? 'bg-brand text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'">
+      Toutes ({{ demandes().length }})</button>
+  </div>
+</div>
+
+@if (message()) {
+  <p class="mt-4 rounded-lg bg-white px-4 py-3 text-sm ring-1 ring-slate-200">{{ message() }}</p>
+}
+
+<div class="mt-6 space-y-3">
+  @if (chargement()) {
+    <p class="rounded-2xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">Chargement…</p>
+  } @else if (erreur()) {
+    <p class="rounded-2xl bg-red-50 p-8 text-center text-red-700 ring-1 ring-red-200">{{ erreur() }}</p>
+  } @else {
+    @for (d of affichees(); track d.id) {
+      <article class="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p class="font-semibold text-brand">{{ nom(d) }}</p>
+            @if (d.utilisateur?.email) {
+              <p class="text-sm text-slate-500">{{ d.utilisateur?.email }} @if (d.utilisateur?.telephone) { · {{ d.utilisateur?.telephone }} }</p>
+            }
+            <dl class="mt-3 grid grid-cols-1 gap-x-8 gap-y-1 text-sm sm:grid-cols-3">
+              <div><dt class="text-slate-500">N° de permis</dt><dd class="font-medium">{{ d.numeropermis || '—' }}</dd></div>
+              <div><dt class="text-slate-500">Date d'émission</dt><dd class="font-medium">{{ date(d.dateemission) }}</dd></div>
+              <div><dt class="text-slate-500">Pays de délivrance</dt><dd class="font-medium">{{ d.payededelivrance || '—' }}</dd></div>
+            </dl>
+            <p class="mt-2 text-xs text-slate-400">Demande du {{ date(d.createdAt) }}</p>
+            @if (!enAttente(d) && d.motifRejet) {
+              <p class="mt-2 text-sm text-red-700">Motif du rejet : {{ d.motifRejet }}</p>
+            }
+          </div>
+
+          <div class="flex flex-col items-end gap-3">
+            <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="classe(d)">{{ libelle(d) }}</span>
+            @if (enAttente(d) && rejetId() !== d.id) {
+              <div class="flex gap-2 text-sm">
+                <button type="button" (click)="valider(d)" class="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">Accepter</button>
+                <button type="button" (click)="ouvrirRejet(d)" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">Refuser</button>
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (rejetId() === d.id) {
+          <div class="mt-4 border-t border-slate-100 pt-4">
+            <label class="block text-sm font-medium text-slate-600">Motif du refus
+              <textarea rows="2" [value]="motif()" (input)="motif.set($any($event.target).value)"
+                        placeholder="Ex. : numéro de permis illisible"
+                        class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-2 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"></textarea>
+            </label>
+            <div class="mt-3 flex gap-2 text-sm">
+              <button type="button" (click)="confirmerRejet(d)" class="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700">Confirmer le refus</button>
+              <button type="button" (click)="annulerRejet()" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">Annuler</button>
+            </div>
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="rounded-2xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">
+        {{ filtre() === 'EN_ATTENTE' ? 'Aucune demande en attente.' : 'Aucune demande.' }}</p>
+    }
+  }
+</div>

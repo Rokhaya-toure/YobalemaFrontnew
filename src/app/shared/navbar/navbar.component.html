@@ -1,0 +1,36 @@
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+  <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-sm font-medium text-slate-600">
+
+    <a routerLink="/" class="flex items-center gap-3 text-xl font-bold text-brand">
+      <span class="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-brand text-white">
+        <span class="absolute left-1 top-2 h-5 w-5 rounded-full bg-gold"></span>
+        <svg class="relative h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 17h2v-6l-2-5H5L3 11v6h2m2 0a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0M3 11h18"/></svg>
+      </span>
+      Yobalema
+    </a>
+
+    <a routerLink="/trajets" routerLinkActive="text-brand" class="hover:text-brand">Rechercher</a>
+
+    @if (auth.user(); as u) {
+      <a routerLink="/mes-trajets" routerLinkActive="text-brand" class="hover:text-brand">Mes trajets</a>
+
+      @if (auth.isConducteur()) {
+        <a routerLink="/creer-trajet" routerLinkActive="text-brand" class="hover:text-brand">Créer un trajet</a>
+      } @else {
+        <a routerLink="/devenir-conducteur" routerLinkActive="text-brand" class="hover:text-brand">Devenir conducteur</a>
+      }
+
+      <a routerLink="/messages" routerLinkActive="text-brand" class="hover:text-brand">Messages</a>
+
+      <span class="ml-auto flex items-center gap-4">
+        <span class="hidden text-slate-500 sm:inline">{{ u.prenom }} {{ u.nom }}</span>
+        <button type="button" (click)="auth.logout()" class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">Se déconnecter</button>
+      </span>
+    } @else {
+      <span class="ml-auto flex items-center gap-4">
+        <a routerLink="/login" class="hover:text-brand">Connexion</a>
+        <a routerLink="/register" class="rounded-lg bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark">S'inscrire</a>
+      </span>
+    }
+  </nav>
+</header>
