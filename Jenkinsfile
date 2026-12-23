@@ -1,7 +1,6 @@
 pipeline {
     agent any
     environment {
-        // PATH = "C:\\Program Files\\nodejs;${env.PATH}"
         PATH = "C:\\nvm4w\\nodejs;${env.PATH}"
         IMAGE = 'rokhayatoure/yobalema-front:latest'
         CRANE = 'C:\\tools\\crane\\crane.exe'
@@ -36,19 +35,17 @@ pipeline {
                 }
             }
         }
-    }
-    post {
-        always {
-            bat 'if exist .docker rmdir /s /q .docker'
-        }
-    }
-
-
-            stage('Deployer') {
+        stage('Deployer') {
             steps {
                 withCredentials([string(credentialsId: 'render-hook-front', variable: 'HOOK')]) {
                     bat 'curl -f -X POST "%HOOK%"'
                 }
             }
         }
+    }
+    post {
+        always {
+            bat 'if exist .docker rmdir /s /q .docker'
+        }
+    }
 }
