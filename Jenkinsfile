@@ -42,4 +42,13 @@ pipeline {
             bat 'if exist .docker rmdir /s /q .docker'
         }
     }
+
+
+            stage('Deployer') {
+            steps {
+                withCredentials([string(credentialsId: 'render-hook-front', variable: 'HOOK')]) {
+                    bat 'curl -f -X POST "%HOOK%"'
+                }
+            }
+        }
 }
