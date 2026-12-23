@@ -1,7 +1,8 @@
 pipeline {
     agent any
     environment {
-        PATH = "C:\\Program Files\\nodejs;${env.PATH}"
+        // PATH = "C:\\Program Files\\nodejs;${env.PATH}"
+        PATH = "C:\\nvm4w\\nodejs;${env.PATH}"
         IMAGE = 'rokhayatoure/yobalema-front:latest'
         CRANE = 'C:\\tools\\crane\\crane.exe'
         DOCKER_CONFIG = "${WORKSPACE}\\.docker"
