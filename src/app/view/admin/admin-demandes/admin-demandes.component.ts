@@ -40,10 +40,50 @@ export class AdminDemandesComponent implements OnInit {
   );
   readonly nbEnAttente = computed(() => this.demandes().filter((d) => this.enAttente(d)).length);
 
+  // Pagination
+  readonly tailles = [5, 10, 20, 50];
+  readonly taillePage = signal(10);
+  readonly page = signal(1);
+
+  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.affichees().length / this.taillePage())));
+  // Reste valide même si la liste rétrécit (demande acceptée ou refusée)
+  readonly pageCourante = computed(() => Math.min(this.page(), this.totalPages()));
+
+  readonly debut = computed(() => (this.pageCourante() - 1) * this.taillePage());
+  readonly fin = computed(() => Math.min(this.debut() + this.taillePage(), this.affichees().length));
+  readonly demandesPage = computed(() => this.affichees().slice(this.debut(), this.fin()));
+
+  // Ex. : 1 … 4 5 6 … 12 (null représente « … »)
+  readonly numeros = computed<(number | null)[]>(() => {
+    const total = this.totalPages();
+    const courante = this.pageCourante();
+    const visibles = Array.from({ length: total }, (_, i) => i + 1)
+      .filter((n) => n === 1 || n === total || Math.abs(n - courante) <= 1);
+    return visibles.flatMap((n, i) => (i > 0 && n - visibles[i - 1] > 1 ? [null, n] : [n]));
+  });
+
   ngOnInit(): void { this.charger(); }
+
+  changerFiltre(f: Filtre): void {
+    this.filtre.set(f);
+    this.page.set(1);
+    this.annulerRejet();
+  }
+
+  changerTaille(valeur: string): void {
+    this.taillePage.set(Number(valeur));
+    this.page.set(1);
+    this.annulerRejet();
+  }
+
+  allerA(n: number): void {
+    this.page.set(Math.min(Math.max(n, 1), this.totalPages()));
+    this.annulerRejet();
+  }
 
   charger(): void {
     this.chargement.set(true);
+    this.erreur.set('');
     this.api.demandes().subscribe({
       next: (r) => { this.demandes.set(enListe<DemandeConducteur>(r)); this.chargement.set(false); },
       error: (err: unknown) => {

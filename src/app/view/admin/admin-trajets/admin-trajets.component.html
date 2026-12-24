@@ -10,7 +10,7 @@
       <tr><th class="px-5 py-3">Trajet</th><th class="px-5 py-3">Date</th><th class="px-5 py-3">Conducteur</th><th class="px-5 py-3">Places</th><th class="px-5 py-3">Prix</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3"></th></tr>
     </thead>
     <tbody>
-      @for (t of trajets(); track t.id) {
+      @for (t of trajetsPage(); track t.id) {
         <tr class="border-t border-slate-100">
           <td class="px-5 py-3 font-medium text-brand">{{ t.depart }} → {{ t.arrivee }}</td>
           <td class="px-5 py-3 text-slate-600">{{ jour(t.date) }} · {{ heure(t.heure) }}</td>
@@ -30,3 +30,35 @@
     </tbody>
   </table>
 </div>
+
+@if (trajets().length > 0) {
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+    <div class="flex items-center gap-3">
+      <span>{{ debut() + 1 }}–{{ fin() }} sur {{ trajets().length }}</span>
+      <select aria-label="Trajets par page" (change)="changerTaille($any($event.target).value)"
+              class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 outline-none focus:border-brand">
+        @for (t of tailles; track t) {
+          <option [value]="t" [selected]="t === taillePage()">{{ t }} par page</option>
+        }
+      </select>
+    </div>
+
+    <nav aria-label="Pagination" class="flex flex-wrap items-center gap-1">
+      <button type="button" (click)="allerA(pageCourante() - 1)" [disabled]="pageCourante() === 1"
+              class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 hover:border-brand disabled:cursor-not-allowed disabled:opacity-40">Précédent</button>
+
+      @for (n of numeros(); track $index) {
+        @if (n === null) {
+          <span class="px-2">…</span>
+        } @else {
+          <button type="button" (click)="allerA(n)" [attr.aria-current]="n === pageCourante() ? 'page' : null"
+                  class="min-w-9 rounded-lg border px-3 py-1.5"
+                  [ngClass]="n === pageCourante() ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white hover:border-brand'">{{ n }}</button>
+        }
+      }
+
+      <button type="button" (click)="allerA(pageCourante() + 1)" [disabled]="pageCourante() === totalPages()"
+              class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 hover:border-brand disabled:cursor-not-allowed disabled:opacity-40">Suivant</button>
+    </nav>
+  </div>
+}

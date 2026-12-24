@@ -1,10 +1,10 @@
 <div class="flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-3xl font-bold text-brand">Demandes conducteur</h1>
   <div class="flex gap-2 text-sm font-medium">
-    <button type="button" (click)="filtre.set('EN_ATTENTE')" class="rounded-full px-4 py-2"
+    <button type="button" (click)="changerFiltre('EN_ATTENTE')" class="rounded-full px-4 py-2"
             [ngClass]="filtre() === 'EN_ATTENTE' ? 'bg-brand text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'">
       En attente ({{ nbEnAttente() }})</button>
-    <button type="button" (click)="filtre.set('TOUTES')" class="rounded-full px-4 py-2"
+    <button type="button" (click)="changerFiltre('TOUTES')" class="rounded-full px-4 py-2"
             [ngClass]="filtre() === 'TOUTES' ? 'bg-brand text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'">
       Toutes ({{ demandes().length }})</button>
   </div>
@@ -20,7 +20,7 @@
   } @else if (erreur()) {
     <p class="rounded-2xl bg-red-50 p-8 text-center text-red-700 ring-1 ring-red-200">{{ erreur() }}</p>
   } @else {
-    @for (d of affichees(); track d.id) {
+    @for (d of demandesPage(); track d.id) {
       <article class="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -70,3 +70,35 @@
     }
   }
 </div>
+
+@if (!chargement() && !erreur() && affichees().length > 0) {
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+    <div class="flex items-center gap-3">
+      <span>{{ debut() + 1 }}–{{ fin() }} sur {{ affichees().length }}</span>
+      <select aria-label="Demandes par page" (change)="changerTaille($any($event.target).value)"
+              class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 outline-none focus:border-brand">
+        @for (t of tailles; track t) {
+          <option [value]="t" [selected]="t === taillePage()">{{ t }} par page</option>
+        }
+      </select>
+    </div>
+
+    <nav aria-label="Pagination" class="flex flex-wrap items-center gap-1">
+      <button type="button" (click)="allerA(pageCourante() - 1)" [disabled]="pageCourante() === 1"
+              class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 hover:border-brand disabled:cursor-not-allowed disabled:opacity-40">Précédent</button>
+
+      @for (n of numeros(); track $index) {
+        @if (n === null) {
+          <span class="px-2">…</span>
+        } @else {
+          <button type="button" (click)="allerA(n)" [attr.aria-current]="n === pageCourante() ? 'page' : null"
+                  class="min-w-9 rounded-lg border px-3 py-1.5"
+                  [ngClass]="n === pageCourante() ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white hover:border-brand'">{{ n }}</button>
+        }
+      }
+
+      <button type="button" (click)="allerA(pageCourante() + 1)" [disabled]="pageCourante() === totalPages()"
+              class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 hover:border-brand disabled:cursor-not-allowed disabled:opacity-40">Suivant</button>
+    </nav>
+  </div>
+}
