@@ -72,21 +72,17 @@ export class MesTrajetsComponent implements OnInit {
     }
   }
 
-  // confirmer(r: Reservation): void {
-  //   this.agir(this.reservationApi.confirm(r.id), 'Réservation confirmée.');
-  // }
+  /** Conducteur : accepte une demande reçue. */
+  confirmer(r: ReceivedReservation): void {
+    this.agir(this.reservationApi.confirm(r.id), 'Réservation confirmée.');
+  }
 
-  // /** Passager : annule sa réservation. Conducteur : refuse la demande. */
-  // annuler(r: Reservation): void {
-  //   this.agir(this.reservationApi.cancel(r.id), 'Réservation annulée.');
-  // }
-confirmer(r: Reservation | ReceivedReservation) {
-  // code existant de la méthode
-}
+  /** Conducteur : refuse une demande reçue. Passager : annule sa réservation (même route côté API). */
+  annuler(r: Reservation | ReceivedReservation): void {
+    const succes = this.onglet() === 'recues' ? 'Demande refusée.' : 'Réservation annulée.';
+    this.agir(this.reservationApi.cancel(r.id), succes);
+  }
 
-annuler(r: Reservation | ReceivedReservation) {
-  // code existant de la méthode
-}
   annulerTrajet(t: Trajet): void {
     if (!confirm('Annuler ce trajet ?')) return;
     this.agir(this.trajetApi.cancel(t.id), 'Trajet annulé.');
